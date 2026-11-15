@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import * as AuthApi from "../api/AuthApi";
 
 const AuthContext = createContext(null);
@@ -11,6 +11,12 @@ function readStoredUser() {
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(readStoredUser);
+
+    useEffect(() => {
+        const clearExpiredSession = () => setUser(null);
+        window.addEventListener("eventhub:unauthorized", clearExpiredSession);
+        return () => window.removeEventListener("eventhub:unauthorized", clearExpiredSession);
+    }, []);
 
     const persistSession = ({ user, token }) => {
         localStorage.setItem("token", token);

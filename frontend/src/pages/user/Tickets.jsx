@@ -80,6 +80,7 @@ export default function UserTickets() {
                                             </p>
                                             {usable && <p className="break-all text-xs font-medium tracking-wide text-white/55">{ticket.qrCode}</p>}
                                             <h2 className="mt-3 truncate text-2xl text-white">{ticket.event?.title ?? "Événement"}</h2>
+                                            {ticket.payment?.provider === "simulated" && <p className="mt-2 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">Paiement simulé · aucun débit réel</p>}
                                         </div>
                                         <Badge tone={usable ? "success" : "neutral"}>
                                             {label}

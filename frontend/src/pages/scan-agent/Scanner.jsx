@@ -209,6 +209,7 @@ export default function ScanAgentScanner() {
                                             <h2 className="text-2xl text-white">{result.title}</h2>
                                             <p className="mt-3 text-sm text-white/80">{scanResult.message ?? result.label}</p>
                                             {scanResult.event?.title && <p className="mt-2 text-sm font-semibold text-white">{scanResult.event.title}</p>}
+                                            {scanResult.payment?.simulated && <p className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">Paiement simulé · aucun débit réel</p>}
                                             {scanResult.checkIn?.scannedAt && <p className="mt-3 text-xs text-white/55">{formatScanTime(scanResult.checkIn.scannedAt)}</p>}
                                         </div>
                                     </MotionDiv>

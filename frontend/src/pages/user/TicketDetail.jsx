@@ -117,6 +117,7 @@ export default function UserTicketDetail() {
                     </div>
                     <h1 className="relative mt-7 text-3xl text-white sm:text-4xl">{event.title ?? "Événement"}</h1>
                     <p className="relative mt-2 text-sm text-white/65">Conservez le code de billet pour retrouver votre inscription.</p>
+                    {ticket.payment?.provider === "simulated" && <p className="relative mt-3 inline-flex rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">Paiement simulé · aucun débit réel</p>}
                 </div>
 
                 <div className="grid gap-8 p-5 sm:p-8 md:grid-cols-[1fr_0.85fr]">
@@ -165,7 +166,8 @@ export default function UserTicketDetail() {
                 </div>
 
                 {canCancel && (
-                    <div className="flex justify-end border-t border-border p-5 sm:px-8">
+                    <div className="flex flex-col gap-3 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                        {ticket.payment?.provider === "simulated" && <p className="text-xs leading-5 text-ink-muted">L’annulation ne donne pas lieu à un remboursement : aucun paiement réel n’a été effectué.</p>}
                         <Button type="button" variant="outline" onClick={handleCancel} loading={pending}>Annuler mon inscription</Button>
                     </div>
                 )}

@@ -10,6 +10,21 @@ export async function getEvent(id) {
     return data;
 }
 
+export async function getPublicEvents() {
+    const { data } = await axiosClient.get("/public/events");
+    return data.data;
+}
+
+export async function getPublicEvent(id) {
+    const { data } = await axiosClient.get(`/public/events/${id}`);
+    return data.data;
+}
+
+export async function getPublicCapabilities() {
+    const { data } = await axiosClient.get("/public/capabilities");
+    return data;
+}
+
 export async function getMyTickets() {
     const { data } = await axiosClient.get("/tickets");
     return data;

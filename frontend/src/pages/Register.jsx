@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail, Phone, TicketCheck, UserRound } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
@@ -9,9 +9,11 @@ import Logo from "../components/Logo";
 import BrandPanel from "../components/BrandPanel";
 import BrandFooter from "../components/ui/BrandFooter";
 import { getAuthError } from "../utils/authErrors";
+import { getPostAuthDestination } from "../utils/authContinuation";
 
 export default function Register() {
     const navigate = useNavigate();
+    const location = useLocation();
     const { register } = useAuth();
     const { notify } = useToast();
     const [formData, setFormData] = useState({
@@ -53,9 +55,10 @@ export default function Register() {
 
         setSubmitting(true);
         try {
-            await register(formData);
+            const role = await register(formData);
             notify({ tone: "success", title: "Compte créé", description: "Votre espace EventHub est prêt." });
-            navigate("/user");
+            const destination = getPostAuthDestination(location.state, role);
+            navigate(destination.path, { state: destination.state, replace: true });
         } catch (err) {
             setError(getAuthError(err));
         } finally {
@@ -224,6 +227,7 @@ export default function Register() {
                             Déjà inscrit ?{" "}
                             <Link
                                 to="/login"
+                                state={location.state}
                                 className="font-semibold text-brand underline-offset-4 hover:underline"
                             >
                                 Connectez-vous

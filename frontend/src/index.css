@@ -122,9 +122,22 @@
   transform: translate3d(calc(var(--pointer-x, 0px) * 0.65), calc(var(--pointer-y, 0px) * 0.65), 0);
 }
 
+@keyframes tour-panel-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tour-panel-enter {
+  animation: tour-panel-enter 220ms var(--ease-standard) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-parallax {
     transform: none !important;
+  }
+
+  .tour-panel-enter {
+    animation: none;
   }
 
   *,

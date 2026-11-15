@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Eye, EyeOff, Lock, Mail, TicketCheck } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
@@ -9,6 +9,7 @@ import Logo from "../components/Logo";
 import BrandPanel from "../components/BrandPanel";
 import BrandFooter from "../components/ui/BrandFooter";
 import { getAuthError } from "../utils/authErrors";
+import { getPostAuthDestination } from "../utils/authContinuation";
 
 const roleHome = {
     scanAgent: "/scan-agent",
@@ -17,6 +18,7 @@ const roleHome = {
 
 export default function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
     const { login } = useAuth();
     const { notify } = useToast();
     const [email, setEmail] = useState("");
@@ -55,7 +57,8 @@ export default function Login() {
                 return;
             }
             notify({ tone: "success", title: "Connexion réussie", description: "Bienvenue dans votre espace EventHub." });
-            navigate(roleHome[result.role] ?? "/login");
+            const destination = getPostAuthDestination(location.state, result.role);
+            navigate(destination.path || roleHome[result.role] || "/login", { state: destination.state, replace: true });
         } catch (err) {
             setError(getAuthError(err, { isLogin: true }));
         } finally {
@@ -157,6 +160,7 @@ export default function Login() {
                             Pas encore de compte ?{" "}
                             <Link
                                 to="/register"
+                                state={location.state}
                                 className="font-semibold text-brand underline-offset-4 hover:underline"
                             >
                                 Inscrivez-vous

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes, Navigate, useParams } from "react-router-dom";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -9,6 +9,7 @@ import ContactPage from "../pages/Contact";
 
 import UserLayout from "../layouts/UserLayout";
 import ScanAgentLayout from "../layouts/ScanAgentLayout";
+import PublicLayout from "../layouts/PublicLayout";
 
 const UserDashboard = lazy(() => import("../pages/user/Dashboard"));
 const EventsList = lazy(() => import("../pages/user/EventsList"));
@@ -21,6 +22,15 @@ const Profile = lazy(() => import("../pages/user/Profile"));
 const ScanAgentDashboard = lazy(() => import("../pages/scan-agent/Dashboard"));
 const ScanAgentEvents = lazy(() => import("../pages/scan-agent/Events"));
 const ScanAgentScanner = lazy(() => import("../pages/scan-agent/Scanner"));
+const PublicEventsList = lazy(() => import("../pages/public/EventsList"));
+const PublicEventDetails = lazy(() => import("../pages/public/EventDetails"));
+const GuidedTour = lazy(() => import("../pages/public/GuidedTour"));
+const SimulatedCheckout = lazy(() => import("../pages/payment/SimulatedCheckout"));
+
+function LegacyEventRedirect() {
+    const { id } = useParams();
+    return <Navigate to={`/events/${id}`} replace />;
+}
 
 export default function AppRoutes() {
     return (
@@ -31,6 +41,20 @@ export default function AppRoutes() {
             <Route path="/contact" caseSensitive element={<ContactPage />} />
             <Route path="/Login" caseSensitive element={<Navigate to="/login" replace />} />
             <Route path="/Register" caseSensitive element={<Navigate to="/register" replace />} />
+
+            <Route element={<PublicLayout />}>
+                <Route path="/" element={<PublicEventsList />} />
+                <Route path="/events" element={<PublicEventsList />} />
+                <Route path="/events/:id" element={<PublicEventDetails />} />
+                <Route path="/decouvrir" element={<GuidedTour />} />
+            </Route>
+
+            <Route element={<ProtectedRoute roles={["participant"]} />}>
+                <Route path="/events/:id/checkout" element={<SimulatedCheckout />} />
+            </Route>
+
+            <Route path="/user/events" element={<Navigate to="/events" replace />} />
+            <Route path="/user/events/:id" element={<LegacyEventRedirect />} />
 
             <Route element={<ProtectedRoute roles={["participant"]} />}>
                 <Route path="/user" element={<UserLayout />}>
@@ -52,8 +76,7 @@ export default function AppRoutes() {
                 </Route>
             </Route>
 
-            <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
     );
